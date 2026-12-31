@@ -149,11 +149,11 @@
 </head>
 <body>
     <header class="header">
-        <a href="HomePage.html" class="logo">Earth Day</a>
+        <a href="HomePage.HTML" class="logo">Earth Day</a>
         <nav class="nav-links">
-            <a href="ContributePage.html" class="active">How to Contribute</a>
-            <a href="Donate.html"><u>Donate</u></a>
-            <a href="API.html"><u>CO2</u></a>
+            <a href="ContributePage.HTML">How to Contribute</a>
+            <a href="Donate.HTML"><u>Donate</u></a>
+            <a href="API.html" class="active">CO2</a>
         </nav>
     </header>
     <section class="media-section">
@@ -171,11 +171,11 @@
                     </div>
                         </section>
                 <header class="header">
-                    <a href="HomePage.html" class="logo">Earth Day</a>
+                    <a href="HomePage.HTML" class="logo">Earth Day</a>
                     <nav class="nav-links">
-                        <a href="ContributePage.html" class="active">How to Contribute</a>
-                        <a href="Donate.html"><u>Donate</u></a>
-                        <a href="API.html"><u>CO2</u></a>
+                        <a href="ContributePage.HTML">How to Contribute</a>
+                        <a href="Donate.HTML"><u>Donate</u></a>
+                        <a href="API.html" class="active">CO2</a>
                     </nav>
                 </header>
 </body>
@@ -196,8 +196,19 @@
     xhr.addEventListener('readystatechange', function () {
        
         if (this.readyState === this.DONE) {
-            const data = (JSON.parse(this.responseText))
-            const x = (data.co2.filter(entry => (entry.day ===  String(day) && entry.month === String(month) && entry.year === String(year))));
+            if (!year || !day || !month) return;
+            let x = [];
+            try {
+                const data = (JSON.parse(this.responseText))
+                x = (data.co2.filter(entry => (entry.day ===  String(day) && entry.month === String(month) && entry.year === String(year))));
+            } catch (e) {
+                alert("Sorry, the CO2 data couldn't be loaded right now. Please try again later.");
+                return;
+            }
+            if (x.length === 0) {
+                alert("No CO2 reading was found for that date. Try another date, for example a recent year.");
+                return;
+            }
             alert("the CO2 PPM for that date was " + (x[0].cycle))
         }
     });
