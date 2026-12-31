@@ -186,40 +186,38 @@
  </head>
  <body>
     <script>
-    const data = null;
- 
- 
-    const xhr = new XMLHttpRequest();
     let year = prompt("Please enter your year:");
     let day = prompt("Please enter your day:");
     let month = prompt("Please enter your month:");
-    xhr.addEventListener('readystatechange', function () {
-       
-        if (this.readyState === this.DONE) {
-            if (!year || !day || !month) return;
-            let x = [];
-            try {
-                const data = (JSON.parse(this.responseText))
-                x = (data.co2.filter(entry => (entry.day ===  String(day) && entry.month === String(month) && entry.year === String(year))));
-            } catch (e) {
-                alert("Sorry, the CO2 data couldn't be loaded right now. Please try again later.");
-                return;
-            }
-            if (x.length === 0) {
-                alert("No CO2 reading was found for that date. Try another date, for example a recent year.");
-                return;
-            }
-            alert("the CO2 PPM for that date was " + (x[0].cycle))
+
+    // Daily global CO2 from NOAA (gml.noaa.gov/ccgg/trends). No API key needed.
+    // co2.json is a saved copy, used only when the live service can't be reached.
+    async function getCo2(url) {
+        const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error(response.status);
+        const list = (await response.json()).co2;
+        if (!Array.isArray(list)) throw new Error("unexpected data");
+        return list;
+    }
+
+    async function showCo2() {
+        let list;
+        try {
+            list = await getCo2('https://global-warming.org/api/co2-api').catch(() => getCo2('co2.json'));
+        } catch (e) {
+            alert("Sorry, the CO2 data couldn't be loaded right now. Please try again later.");
+            return;
         }
-    });
- 
- 
-    xhr.open('GET', 'https://daily-atmosphere-carbon-dioxide-concentration.p.rapidapi.com/api/co2-api');
-    xhr.setRequestHeader('x-rapidapi-key', '983c6daf7amsh0a3190372a97977p1a48a9jsnb6a9d4918ed2');
-    xhr.setRequestHeader('x-rapidapi-host', 'daily-atmosphere-carbon-dioxide-concentration.p.rapidapi.com');
- 
- 
-    xhr.send(data);
+        // compare as numbers, so "01" and "1" both work
+        const match = list.find(entry => Number(entry.day) === Number(day) && Number(entry.month) === Number(month) && Number(entry.year) === Number(year));
+        if (!match) {
+            alert("No CO2 reading was found for that date. Try another date, for example a recent year.");
+            return;
+        }
+        alert("the CO2 PPM for that date was " + match.cycle);
+    }
+
+    if (year && day && month) showCo2();
     </script>
  </body>
 </html>
